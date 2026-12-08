@@ -1,0 +1,534 @@
+﻿
+<%@ Master Language="C#" AutoEventWireup="true"
+    CodeBehind="BacSi.master.cs"
+    Inherits="QLPhongKham.BacSi.BacSi" %>
+
+<!DOCTYPE html>
+<html lang="vi">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0" />
+
+    <title>LEOCare - Cổng thông tin bác sĩ</title>
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f4f7fb;
+            color: #24364b;
+        }
+
+        .doctor-layout {
+            min-height: 100vh;
+        }
+
+        .email-reminder-wrap {
+            background: #eefaf7;
+            border-bottom: 1px solid #c9ede5;
+        }
+
+        .email-reminder {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 13px 28px;
+            color: #155e55;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .email-reminder-text {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .email-reminder-text i {
+            color: #178f87;
+            margin-top: 3px;
+        }
+
+        .email-reminder-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .email-reminder-primary,
+        .email-reminder-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 34px;
+            padding: 7px 13px;
+            border-radius: 8px;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .email-reminder-primary {
+            background: #178f87;
+            color: #ffffff;
+            border: 1px solid #178f87;
+        }
+
+        .email-reminder-secondary {
+            background: transparent;
+            color: #155e55;
+            border: 1px solid #9fd8cf;
+        }
+
+        @media (max-width: 700px) {
+            .email-reminder {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 12px 18px;
+                gap: 10px;
+            }
+
+            .email-reminder-actions {
+                width: 100%;
+            }
+
+            .email-reminder-primary,
+            .email-reminder-secondary {
+                flex: 1;
+            }
+        }
+
+        .doctor-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 260px;
+            background: #102d46;
+            color: #fff;
+            z-index: 1001;
+            overflow-y: auto;
+            transition: transform .25s ease;
+        }
+
+        .doctor-brand {
+            padding: 28px 24px;
+            border-bottom: 1px solid rgba(255,255,255,.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .doctor-brand i {
+            font-size: 28px;
+            color: #42d5bd;
+        }
+
+        .doctor-brand strong {
+            display: block;
+            font-size: 22px;
+            letter-spacing: .5px;
+        }
+
+        .doctor-brand small {
+            color: #b6cad9;
+            font-size: 12px;
+        }
+
+        .doctor-nav {
+            padding: 22px 12px;
+        }
+
+        .doctor-nav-title {
+            color: #8fa9bc;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 12px 15px;
+            text-transform: uppercase;
+        }
+
+        .doctor-nav a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 14px 16px;
+            margin: 4px 0;
+            color: #d8e5ef;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: background .2s, color .2s;
+        }
+
+        .doctor-nav a i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .doctor-nav a:hover,
+        .doctor-nav a.active {
+            background: #1d4964;
+            color: #55e0c7;
+        }
+
+        .doctor-main {
+            margin-left: 260px;
+            min-height: 100vh;
+        }
+
+        .doctor-header {
+            height: 76px;
+            background: #fff;
+            border-bottom: 1px solid #e7edf3;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            gap: 15px;
+        }
+
+        .doctor-header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .doctor-header-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .doctor-header-subtitle {
+            color: #8494a5;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .doctor-header-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .doctor-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .doctor-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: #e5f8f3;
+            color: #168f79;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+        }
+
+        .doctor-user-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .doctor-user-role {
+            font-size: 12px;
+            color: #8291a0;
+            margin-top: 3px;
+        }
+
+        .doctor-logout {
+            background: #fff1f1;
+            color: #cf4652;
+            border: 0;
+            padding: 11px 14px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .doctor-logout:hover {
+            background: #ffe3e5;
+        }
+
+        .doctor-content {
+            padding: 30px;
+        }
+
+        .doctor-menu-button {
+            display: none;
+            background: none;
+            border: 0;
+            font-size: 22px;
+            color: #24364b;
+            cursor: pointer;
+        }
+
+        .doctor-overlay {
+            display: none;
+        }
+
+        @media (max-width: 991px) {
+            .doctor-sidebar {
+                transform: translateX(-100%);
+            }
+
+            .doctor-sidebar.open {
+                transform: translateX(0);
+            }
+
+            .doctor-main {
+                margin-left: 0;
+            }
+
+            .doctor-menu-button {
+                display: block;
+            }
+
+            .doctor-overlay.open {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,.45);
+                z-index: 1000;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .doctor-header {
+                height: 68px;
+                padding: 0 15px;
+            }
+
+            .doctor-header-title {
+                font-size: 15px;
+            }
+
+            .doctor-header-subtitle,
+            .doctor-user-role,
+            .doctor-user-name {
+                display: none;
+            }
+
+            .doctor-header-right {
+                gap: 8px;
+            }
+
+            .doctor-logout {
+                padding: 10px;
+            }
+
+            .doctor-content {
+                padding: 18px 14px;
+            }
+        }
+    </style>
+
+    <asp:ContentPlaceHolder ID="head" runat="server" />
+</head>
+
+<body>
+    <form id="form1" runat="server">
+        <asp:ScriptManager ID="ScriptManager1"
+            runat="server" />
+
+        <div class="doctor-layout">
+
+            <aside class="doctor-sidebar" id="doctorSidebar">
+
+                <div class="doctor-brand">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                    <div>
+                        <strong>LEOCare</strong>
+                        <small>DOCTOR PORTAL</small>
+                    </div>
+                </div>
+
+                <nav class="doctor-nav">
+
+                    <div class="doctor-nav-title">
+                        Quản lý công việc
+                    </div>
+
+                    <a href='<%= ResolveUrl("~/BacSi/TrangChuBacSi.aspx") %>'>
+                        <i class="fa-solid fa-chart-pie"></i>
+                        Tổng quan
+                    </a>
+
+                    <a href='<%= ResolveUrl("~/BacSi/LichLamViec.aspx") %>'>
+                        <i class="fa-solid fa-calendar-days"></i>
+                        Lịch làm việc
+                    </a>
+
+                    <a href='<%= ResolveUrl("~/BacSi/LichHenKham.aspx") %>'>
+                        <i class="fa-solid fa-calendar-check"></i>
+                        Lịch hẹn khám
+                    </a>
+
+                    <a href='<%= ResolveUrl("~/BacSi/QuanLyBuoiKham.aspx") %>'>
+                        <i class="fa-solid fa-stethoscope"></i>
+                        Quản lý buổi khám
+                    </a>
+                    
+                    <a href='<%= ResolveUrl("~/BacSi/KeDonThuoc.aspx") %>'>
+                        <i class="fa-solid fa-prescription-bottle-medical"></i>
+                        Kê đơn thuốc
+                    </a>
+
+                    <a href='<%= ResolveUrl("~/BacSi/QuanLyBenhNhan.aspx") %>'>
+                        <i class="fa-solid fa-users"></i>
+                        Quản lý bệnh nhân
+                    </a>
+
+                    <div class="doctor-nav-title">
+                        Cá nhân
+                    </div>
+
+                    <a href='<%= ResolveUrl("~/BacSi/HoSoCaNhan.aspx") %>'>
+                        <i class="fa-solid fa-user-doctor"></i>
+                        Hồ sơ cá nhân
+                    </a>
+
+                    <a href='<%= ResolveUrl("~/BacSi/DoiMatKhau.aspx") %>'>
+                        <i class="fa-solid fa-lock"></i>
+                        Đổi mật khẩu
+                    </a>
+
+                </nav>
+            </aside>
+
+            <div class="doctor-overlay"
+                id="doctorOverlay"
+                onclick="toggleDoctorMenu()"></div>
+
+            <div class="doctor-main">
+
+                <header class="doctor-header">
+
+                    <div class="doctor-header-left">
+
+                        <button type="button"
+                            class="doctor-menu-button"
+                            onclick="toggleDoctorMenu()"
+                            aria-label="Mở menu">
+                            <i class="fa-solid fa-bars"></i>
+                        </button>
+
+                        <div>
+                            <h1 class="doctor-header-title">
+                                Cổng thông tin bác sĩ
+                            </h1>
+                            <div class="doctor-header-subtitle">
+                                Quản lý công việc tại LEOCare
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="doctor-header-right">
+
+                        <div class="doctor-user">
+                            <div class="doctor-avatar">
+                                <i class="fa-solid fa-user-doctor"></i>
+                            </div>
+
+                            <div>
+                                <div class="doctor-user-name">
+                                    <asp:Label ID="lblTenBacSi"
+                                        runat="server" />
+                                </div>
+                                <div class="doctor-user-role">
+                                    Bác sĩ
+                                </div>
+                            </div>
+                        </div>
+
+                        <asp:LinkButton
+                            ID="btnDangXuat"
+                            runat="server"
+                            CssClass="doctor-logout"
+                            CausesValidation="false"
+                            OnClick="btnDangXuat_Click">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>Đăng xuất</span>
+                        </asp:LinkButton>
+
+                    </div>
+
+                </header>
+
+                <asp:Panel ID="pnlNhacXacMinhEmail"
+                    runat="server"
+                    Visible="false"
+                    CssClass="email-reminder-wrap">
+                    <div class="email-reminder">
+                        <div class="email-reminder-text">
+                            <i class="fa-solid fa-envelope-circle-check"></i>
+                            <span>
+                                <strong>Email chưa được xác minh.</strong>
+                                Xác minh email để bảo vệ tài khoản và dùng được tính năng khôi phục.
+                            </span>
+                        </div>
+
+                        <div class="email-reminder-actions">
+                            <asp:HyperLink ID="lnkXacMinhNgay"
+                                runat="server"
+                                CssClass="email-reminder-primary"
+                                Text="Xác minh ngay" />
+
+                            <asp:LinkButton ID="btnDeSau"
+                                runat="server"
+                                CssClass="email-reminder-secondary"
+                                CausesValidation="false"
+                                OnClick="btnDeSau_Click">
+                                Để sau
+                            </asp:LinkButton>
+                        </div>
+                    </div>
+                </asp:Panel>
+
+                <main class="doctor-content">
+                    <asp:ContentPlaceHolder
+                        ID="ContentPlaceHolder1"
+                        runat="server" />
+                </main>
+
+            </div>
+
+        </div>
+
+        <script>
+
+            function toggleDoctorMenu() {
+                var sidebar = document.getElementById("doctorSidebar");
+                var overlay = document.getElementById("doctorOverlay");
+
+                if (sidebar && overlay) {
+                    sidebar.classList.toggle("open");
+                    overlay.classList.toggle("open");
+                }
+            }
+
+        </script>
+
+    </form>
+    <script src="<%= ResolveUrl("~/Scripts/bao-ve-truy-cap.js") %>"></script>
+</body>
+</html>

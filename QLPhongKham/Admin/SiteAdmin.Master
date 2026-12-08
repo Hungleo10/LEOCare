@@ -1,0 +1,352 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="SiteAdmin.master.cs" Inherits="QLPhongKham.Admin.SiteAdmin" %>
+<!DOCTYPE html>
+<html>
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Quản lý phòng khám</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <asp:ContentPlaceHolder ID="head" runat="server">
+    </asp:ContentPlaceHolder>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f6f9;
+            color: #333;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .layout {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar hiện đại, gọn gàng */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 260px;
+            background: #1e293b;
+            color: #cbd5e1;
+            overflow-y: auto;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 100;
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .brand {
+            padding: 22px 20px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+            background: #0f172a;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .brand i {
+            color: #38bdf8;
+            font-size: 20px;
+        }
+
+        /* Danh mục menu */
+        .sidebar .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 20px;
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sidebar .nav-link i {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar .nav-link:hover {
+            background: #334155;
+            color: #ffffff;
+            border-left-color: #38bdf8;
+        }
+
+        /* Phần nội dung chính */
+        .main {
+            margin-left: 260px;
+            flex: 1;
+            min-height: 100vh;
+            transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            width: calc(100% - 260px);
+        }
+
+        /* Header cao cấp, bóng mờ nhẹ */
+        .header {
+            height: 70px;
+            padding: 0 25px;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+        }
+
+        .toggle-btn {
+            border: none;
+            background: #f1f5f9;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .toggle-btn:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .content {
+            padding: 30px;
+            flex: 1;
+        }
+
+        /* Nút đăng xuất tinh tế */
+        .logout-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            background: #ef4444;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Lớp nền mờ (Overlay) khi mở menu trên điện thoại */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 98;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Trạng thái thu gọn Sidebar trên máy tính (PC) */
+        body.sidebar-collapsed .sidebar {
+            width: 0;
+            overflow: hidden;
+        }
+
+        body.sidebar-collapsed .main {
+            margin-left: 0;
+            width: 100%;
+        }
+
+        /* ================= RESPONSIVE CHO THIẾT BỊ DI ĐỘNG & TABLET (<= 768px) ================= */
+        @media (max-width: 768px) {
+            /* Mặc định trên mobile: ẩn sidebar đi sang trái */
+            .sidebar {
+                transform: translateX(-100%);
+                width: 260px;
+            }
+
+            .main {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+
+            /* Khi bật menu trên mobile: trượt sidebar ra và hiện overlay */
+            body.sidebar-collapsed .sidebar {
+                transform: translateX(0);
+                width: 260px;
+            }
+
+            body.sidebar-collapsed .sidebar-overlay {
+                display: block;
+                opacity: 1;
+            }
+
+            .content {
+                padding: 15px;
+            }
+        }
+    </style>
+    <script>
+        function toggleSidebar() {
+            document.body.classList.toggle("sidebar-collapsed");
+
+            localStorage.setItem(
+                "adminSidebarCollapsed",
+                document.body.classList.contains("sidebar-collapsed") ? "true" : "false"
+            );
+        }
+
+        // Khôi phục trạng thái thu gọn/mở rộng từ localStorage
+        (function () {
+            try {
+                if (localStorage.getItem("adminSidebarCollapsed") === "true" && window.innerWidth > 768) {
+                    document.documentElement.classList.add("sidebar-collapsed");
+                }
+            } catch (e) { }
+        })();
+
+        document.addEventListener("DOMContentLoaded", function () {
+            if (document.documentElement.classList.contains("sidebar-collapsed")) {
+                document.body.classList.add("sidebar-collapsed");
+            }
+
+            // Thêm sự kiện bấm vào lớp phủ overlay để tự đóng menu trên mobile
+            const overlay = document.getElementById("sidebarOverlay");
+            if (overlay) {
+                overlay.addEventListener("click", function () {
+                    toggleSidebar();
+                });
+            }
+        });
+    </script>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <div class="layout">
+            <asp:ScriptManager ID="ScriptManager1" runat="server"></asp:ScriptManager>
+            <!-- Lớp phủ mờ khi mở menu trên di động -->
+            <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+            <!-- Sidebar với các icon trực quan -->
+            <aside class="sidebar">
+                <div class="brand">
+                    <i class="fa-solid fa-hospital-user"></i> PHÒNG KHÁM
+                </div>
+
+                <a class="nav-link" href="TrangChuAdmin.aspx">
+                    <i class="fa-solid fa-house"></i> Trang chủ
+                </a>
+
+                <a class="nav-link" href="QuanLyBacSi.aspx">
+                    <i class="fa-solid fa-user-doctor"></i> Quản lý bác sĩ
+                </a>
+
+                <a class="nav-link" href="QuanLyBenhNhan.aspx">
+                    <i class="fa-solid fa-hospital-user"></i> Quản lý bệnh nhân
+                </a>
+
+                <a class="nav-link" href="QuanLyChuyenKhoa.aspx">
+                    <i class="fa-solid fa-stethoscope"></i> Quản lý chuyên khoa
+                </a>
+
+                <a class="nav-link" href="QuanLyLichHen.aspx">
+                    <i class="fa-solid fa-calendar-check"></i> Quản lý lịch hẹn
+                </a>
+
+                <a class="nav-link" href="QuanLyPhieuKham.aspx">
+                    <i class="fa-solid fa-file-medical"></i> Quản lý phiếu khám
+                </a>
+
+                <a class="nav-link" href="QuanLyThuoc.aspx">
+                    <i class="fa-solid fa-pills"></i> Quản lý thuốc
+                </a>
+
+                <a class="nav-link" href="QuanLyDonThuoc.aspx">
+                    <i class="fa-solid fa-file-prescription"></i> Quản lý đơn thuốc
+                </a>
+
+                <a class="nav-link" href="QuanLyLichLamViec.aspx">
+                    <i class="fa-solid fa-clock"></i> Quản lý lịch làm việc
+                </a>
+
+                <a class="nav-link" href="QuanLyTaiKhoan.aspx">
+                    <i class="fa-solid fa-user-shield"></i> Quản lý tài khoản
+                </a>
+
+                <a class="nav-link" href="DoiMatKhau.aspx">
+                    <i class="fa-solid fa-key"></i> Đổi mật khẩu
+                </a>
+
+                <!-- Quản lý liên hệ -->
+                <a class="nav-link" href="QuanLyLienHe.aspx">
+                    <i class="fa-solid fa-envelope-open-text"></i>
+                    Quản lý liên hệ
+                </a>
+
+                
+                <!-- Quản lý tin tức -->
+                <a class="nav-link" href="QuanLyTinTuc.aspx">
+                    <i class="fa-solid fa-newspaper"></i>
+                    Quản lý tin tức
+                </a>
+
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="main">
+                <header class="header">
+                    <button type="button"
+                        class="toggle-btn"
+                        onclick="toggleSidebar()"
+                        aria-label="Ẩn hoặc hiện menu">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+
+                    <asp:Button ID="btnDangXuat"
+                        runat="server"
+                        Text="Đăng xuất"
+                        CssClass="logout-btn"
+                        OnClick="btnDangXuat_Click" />
+                </header>
+
+                <section class="content">
+                    <asp:ContentPlaceHolder
+                        ID="MainContent"
+                        runat="server">
+                    </asp:ContentPlaceHolder>
+                </section>
+            </main>
+
+        </div>
+    </form>
+    <script src="<%= ResolveUrl("~/Scripts/bao-ve-truy-cap.js") %>"></script>
+</body>
+</html>

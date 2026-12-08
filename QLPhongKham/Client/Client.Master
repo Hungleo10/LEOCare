@@ -1,0 +1,536 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Client.master.cs" Inherits="QLPhongKham.Client.Client" %>
+
+<!DOCTYPE html>
+<html lang="vi">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#087cae" />
+    <title><%: string.IsNullOrWhiteSpace(Page.Title) ? "LEOCare - Phòng khám tư nhân" : Page.Title %></title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin ="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+    <style>
+        /* Ẩn widget cho đến khi CSS widget được tải xong, tránh flash HTML thô. */
+        #leoAiFloat {
+            display: none;
+        }
+
+        .email-reminder-wrap {
+            background: #fff8e8;
+            border-bottom: 1px solid #f2dfb8;
+        }
+
+        .email-reminder {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding-top: 13px;
+            padding-bottom: 13px;
+            color: #7a5419;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .email-reminder-text {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .email-reminder-text i {
+            color: #b7791f;
+            margin-top: 3px;
+        }
+
+        .email-reminder-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .email-reminder-primary,
+        .email-reminder-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 34px;
+            padding: 7px 13px;
+            border-radius: 8px;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .email-reminder-primary {
+            background: #b7791f;
+            color: #ffffff;
+            border: 1px solid #b7791f;
+        }
+
+        .email-reminder-secondary {
+            background: transparent;
+            color: #7a5419;
+            border: 1px solid #d9bd86;
+        }
+
+        @media (max-width: 700px) {
+            .email-reminder {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .email-reminder-actions {
+                width: 100%;
+            }
+
+            .email-reminder-primary,
+            .email-reminder-secondary {
+                flex: 1;
+            }
+        }
+    </style>
+
+    <link href="<%= ResolveUrl("~/Content/client.css") %>?v=20261205" rel="stylesheet" />
+    <link href="<%= ResolveUrl("~/Content/leocare-ai-widget.css") %>?v=20261208-links" rel="stylesheet" />
+
+    <asp:ContentPlaceHolder ID="head" runat="server" />
+</head>
+<body>
+    <form id="form1" runat="server">
+        <asp:ScriptManager ID="ScriptManager1" runat="server" />
+        <!-- Thanh thông tin phía trên -->
+        <div class="topbar">
+            <div class="container topbar-inner">
+                <div class="topbar-left">
+                    <span><i class="fa-solid fa-clock"></i> <%= QLPhongKham.Services.ThongTinLienHePhongKham.GioLam %></span>
+                    <span><i class="fa-solid fa-location-dot"></i> <%= QLPhongKham.Services.ThongTinLienHePhongKham.DiaChi %> (giả lập)</span>
+                </div>
+                <div class="topbar-right">
+                    <a href="tel:<%= QLPhongKham.Services.ThongTinLienHePhongKham.DienThoai %>">
+                        <i class="fa-solid fa-phone"></i> Hotline: <%= QLPhongKham.Services.ThongTinLienHePhongKham.DienThoai %>
+                    </a>
+                    <a href="mailto:<%= QLPhongKham.Services.ThongTinLienHePhongKham.Email %>">
+                        <i class="fa-regular fa-envelope"></i>
+                        Email: <%= QLPhongKham.Services.ThongTinLienHePhongKham.Email %>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <header class="main-header">
+            <div class="container header-inner">
+
+                <a href="<%= ResolveUrl("~/Client/TrangChuBenhNhan.aspx") %>" class="brand">
+                    <span class="brand-icon"><i class="fa-solid fa-heart-pulse"></i></span>
+                    <span class="brand-text">
+                        <strong>LEOCARE</strong>
+                        <small>CHĂM SÓC SỨC KHỎE TOÀN DIỆN</small>
+                    </span>
+                </a>
+
+                <button type="button" class="mobile-toggle" id="mobileToggle"
+                    aria-label="Mở menu" aria-expanded="false">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <nav class="main-nav" id="mainNav">
+                    <a class="nav-link" href="<%= ResolveUrl("~/Client/TrangChuBenhNhan.aspx") %>">
+                        Trang chủ
+                    </a>
+
+                    <a class="nav-link" href="<%= ResolveUrl("~/Client/GioiThieu.aspx") %>">
+                        Giới thiệu
+                    </a>
+
+                    <div class="nav-dropdown">
+                        <a href="<%= ResolveUrl("~/Client/DanhSachBacSi.aspx") %>" class="nav-link dropdown-toggle">
+                            Chuyên môn <i class="fa-solid fa-chevron-down"></i>
+                        </a>
+                        <div class="dropdown-menu">
+                            <a href="<%= ResolveUrl("~/Client/DanhSachBacSi.aspx") %>">
+                                <i class="fa-solid fa-user-doctor"></i> Đội ngũ bác sĩ
+                            </a>
+                            <a href="<%= ResolveUrl("~/Client/ChuyenKhoa.aspx") %>">
+                                <i class="fa-solid fa-stethoscope"></i> Chuyên khoa
+                            </a>
+                            <a href="<%= ResolveUrl("~/Client/DichVuYTe.aspx") %>">
+                                <i class="fa-solid fa-kit-medical"></i> Dịch vụ y tế
+                            </a>
+                        </div>
+                    </div>
+
+                    <a class="nav-link" href="<%= ResolveUrl("~/Client/TinTuc.aspx") %>">
+                        Tin tức
+                    </a>
+
+                    <a class="nav-link leo-ai-nav-link"
+                       href="<%= ResolveUrl("~/Client/TuVanAI.aspx") %>"
+                       data-leo-ai-open="true">
+                        <i class="fa-solid fa-robot"></i>
+                        Tư vấn AI
+                    </a>
+
+                    <a class="nav-link" href="<%= ResolveUrl("~/Client/LienHe.aspx") %>">
+                        Liên hệ
+                    </a>
+
+                    
+                    <div class="mobile-account-links">
+
+                        <!-- Khi chưa đăng nhập -->
+                        <asp:PlaceHolder
+                            ID="phMobileChuaDangNhap"
+                            runat="server">
+
+                            <a href="<%= ResolveUrl("~/Login.aspx") %>">
+                                <i class="fa-solid fa-right-to-bracket"></i>
+                                Đăng nhập
+                            </a>
+
+                            <a href="<%= ResolveUrl("~/Client/DangKyBenhNhan.aspx") %>">
+                                <i class="fa-solid fa-user-plus"></i>
+                                Đăng ký tài khoản
+                            </a>
+
+                        </asp:PlaceHolder>
+
+                        <!-- Khi đã đăng nhập -->
+                        <asp:PlaceHolder
+                            ID="phMobileDaDangNhap"
+                            runat="server"
+                            Visible="false">
+
+                            <div class="mobile-account-welcome">
+                                <i class="fa-regular fa-circle-user"></i>
+                                Xin chào,
+                                <asp:Label
+                                    ID="lblMobileTenDangNhap"
+                                    runat="server" />
+                            </div>
+
+                            <a href="<%= ResolveUrl("~/Client/HoSoCaNhan.aspx") %>">
+                                <i class="fa-regular fa-user"></i>
+                                Hồ sơ cá nhân
+                            </a>
+
+                            <a href="<%= ResolveUrl("~/Client/LichHenCuaToi.aspx") %>">
+                                <i class="fa-regular fa-calendar"></i>
+                                Lịch hẹn của tôi
+                            </a>
+
+                            <a href="<%= ResolveUrl("~/Client/LichSuKhamBenh.aspx") %>">
+                                <i class="fa-solid fa-file-medical"></i>
+                                Lịch sử khám bệnh
+                            </a>
+
+                            <asp:LinkButton
+                                ID="btnMobileDangXuat"
+                                runat="server"
+                                CssClass="mobile-logout"
+                                OnClick="btnDangXuat_Click"
+                                OnClientClick="try { if (window.LEOCareAI) { window.LEOCareAI.clear(); } } catch (e) { }"
+                                CausesValidation="false">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                                Đăng xuất
+                            </asp:LinkButton>
+
+                        </asp:PlaceHolder>
+
+                    </div>
+
+                </nav>
+
+                <div class="header-actions">
+                    <a href="<%= ResolveUrl("~/Client/DatLichKham.aspx") %>" class="btn-appointment">
+                        <i class="fa-regular fa-calendar-check"></i>
+                        <span>Đặt lịch khám</span>
+                    </a>
+
+                    <div class="account-dropdown">
+                        <button type="button" class="account-button" id="accountToggle"
+                            aria-label="Tài khoản" aria-expanded="false">
+                            <i class="fa-regular fa-circle-user"></i>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        
+                        <div class="account-menu" id="accountMenu">
+
+                            <!-- Chưa đăng nhập -->
+                            <asp:PlaceHolder ID="phChuaDangNhap" runat="server">
+
+                                <a href="<%= ResolveUrl("~/Login.aspx") %>">
+                                    <i class="fa-solid fa-right-to-bracket"></i>
+                                    Đăng nhập
+                                </a>
+
+                                <a href="<%= ResolveUrl("~/Client/DangKyBenhNhan.aspx") %>">
+                                    <i class="fa-solid fa-user-plus"></i>
+                                    Đăng ký tài khoản
+                                </a>
+
+                            </asp:PlaceHolder>
+
+                            <!-- Đã đăng nhập -->
+                            <asp:PlaceHolder ID="phDaDangNhap" runat="server" Visible="false">
+
+                                <div class="account-welcome">
+                                    <i class="fa-regular fa-circle-user"></i>
+                                    Xin chào,
+                                    <asp:Label ID="lblTenDangNhap" runat="server" />
+                                </div>
+
+                                <a href="<%= ResolveUrl("~/Client/HoSoCaNhan.aspx") %>">
+                                    <i class="fa-regular fa-user"></i>
+                                    Hồ sơ cá nhân
+                                </a>
+
+                                <a href="<%= ResolveUrl("~/Client/LichHenCuaToi.aspx") %>">
+                                    <i class="fa-regular fa-calendar"></i>
+                                    Lịch hẹn của tôi
+                                </a>
+
+                                <a href="<%= ResolveUrl("~/Client/LichSuKhamBenh.aspx") %>">
+                                    <i class="fa-solid fa-file-medical"></i>
+                                    Lịch sử khám bệnh
+                                </a>
+
+                                <div class="account-divider"></div>
+
+                                <asp:LinkButton
+                                    ID="btnDangXuat"
+                                    runat="server"
+                                    CssClass="account-logout"
+                                    OnClick="btnDangXuat_Click"
+                                    OnClientClick="try { if (window.LEOCareAI) { window.LEOCareAI.clear(); } } catch (e) { }"
+                                    CausesValidation="false">
+                                    <i class="fa-solid fa-right-from-bracket"></i>
+                                    Đăng xuất
+                                </asp:LinkButton>
+
+                            </asp:PlaceHolder>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </header>
+
+        <asp:Panel ID="pnlNhacXacMinhEmail"
+            runat="server"
+            Visible="false"
+            CssClass="email-reminder-wrap">
+            <div class="container email-reminder">
+                <div class="email-reminder-text">
+                    <i class="fa-solid fa-envelope-circle-check"></i>
+                    <span>
+                        <strong>Email chưa được xác minh.</strong>
+                        Xác minh email để bảo vệ tài khoản và dùng được tính năng khôi phục.
+                    </span>
+                </div>
+
+                <div class="email-reminder-actions">
+                    <asp:HyperLink ID="lnkXacMinhNgay"
+                        runat="server"
+                        CssClass="email-reminder-primary"
+                        Text="Xác minh ngay" />
+
+                    <asp:LinkButton ID="btnDeSau"
+                        runat="server"
+                        CssClass="email-reminder-secondary"
+                        CausesValidation="false"
+                        OnClick="btnDeSau_Click">
+                        Để sau
+                    </asp:LinkButton>
+                </div>
+            </div>
+        </asp:Panel>
+
+        <!-- Nội dung từng trang -->
+        <main class="page-content">
+            <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+        </main>
+
+        <!-- Footer -->
+        <footer class="main-footer">
+            <div class="container footer-main">
+                <div class="footer-about">
+                    <a href="<%= ResolveUrl("~/Client/TrangChuBenhNhan.aspx") %>" class="brand footer-brand">
+                        <span class="brand-icon"><i class="fa-solid fa-heart-pulse"></i></span>
+                        <span class="brand-text">
+                            <strong>LEOCARE</strong>
+                            <small>CHĂM SÓC SỨC KHỎE TOÀN DIỆN</small>
+                        </span>
+                    </a>
+                    <p>
+                        Đồng hành cùng bạn trên hành trình chăm sóc sức khỏe.
+                        Chúng tôi hướng đến dịch vụ y tế chất lượng, tận tâm và chuyên nghiệp.
+                    </p>
+                    <div class="social-links">
+                        <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    </div>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Liên kết nhanh</h3>
+                    <a href="<%= ResolveUrl("~/Client/TrangChuBenhNhan.aspx") %>">Trang chủ</a>
+                    <a href="<%= ResolveUrl("~/Client/DanhSachBacSi.aspx") %>">Đội ngũ bác sĩ</a>
+                    <a href="<%= ResolveUrl("~/Client/DatLichKham.aspx") %>">Đặt lịch khám</a>
+                    <a href="<%= ResolveUrl("~/Client/TinTuc.aspx") %>">Tin tức sức khỏe</a>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Dành cho bệnh nhân</h3>
+                    <a href="<%= ResolveUrl("~/Client/LichHenCuaToi.aspx") %>">Lịch hẹn của tôi</a>
+                    <a href="<%= ResolveUrl("~/Client/HoSoCaNhan.aspx") %>">Hồ sơ cá nhân</a>
+                    <a href="<%= ResolveUrl("~/Client/LichSuKhamBenh.aspx") %>">Lịch sử khám bệnh</a>
+                    <a href="<%= ResolveUrl("~/Client/LienHe.aspx") %>">Liên hệ</a>
+                </div>
+
+                <div class="footer-column footer-contact">
+                    <h3>Thông tin liên hệ</h3>
+                    <p><i class="fa-solid fa-location-dot"></i> <%= QLPhongKham.Services.ThongTinLienHePhongKham.DiaChi %></p>
+                    <p><i class="fa-solid fa-phone"></i> <%= QLPhongKham.Services.ThongTinLienHePhongKham.DienThoai %></p>
+                    <p><i class="fa-regular fa-envelope"></i> <%= QLPhongKham.Services.ThongTinLienHePhongKham.Email %></p>
+                    <p><i class="fa-regular fa-clock"></i> <%= QLPhongKham.Services.ThongTinLienHePhongKham.GioLam %></p>
+                    <p><%= QLPhongKham.Services.ThongTinLienHePhongKham.GhiChu %></p>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div class="container">
+                    <span>© 2026 LeoCare. Xin cảm ơn bạn đã ghé thăm project của mình.</span>
+                    <span>Chăm sóc tận tâm - Sức khỏe vẹn toàn</span>
+                </div>
+            </div>
+        </footer>
+
+        <a href="#" class="back-to-top" id="backToTop" aria-label="Lên đầu trang">
+            <i class="fa-solid fa-arrow-up"></i>
+        </a>
+
+    </form>
+
+    <div id="leoAiFloat"
+         class="leo-ai-float"
+         data-stream-url="<%= ResolveUrl("~/Client/GeminiStream.ashx") %>"
+         data-session-id="<%= KhoaWidgetAI %>">
+
+        <section id="leoAiPanel"
+                 class="leo-ai-float-panel"
+                 role="dialog"
+                 aria-modal="false"
+                 aria-labelledby="leoAiTitle"
+                 aria-hidden="true">
+
+            <header class="leo-ai-float-head">
+                <div class="leo-ai-float-avatar">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+
+                <div class="leo-ai-float-title">
+                    <h2 id="leoAiTitle">LEOCare AI</h2>
+                    <p><span class="leo-ai-float-dot"></span> Sẵn sàng hỗ trợ</p>
+                </div>
+
+                <button type="button"
+                        id="leoAiNew"
+                        class="leo-ai-float-iconbtn"
+                        title="Cuộc trò chuyện mới"
+                        aria-label="Bắt đầu cuộc trò chuyện mới">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+
+                <button type="button"
+                        id="leoAiClose"
+                        class="leo-ai-float-iconbtn"
+                        title="Đóng"
+                        aria-label="Đóng cửa sổ trò chuyện">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </header>
+
+            <div id="leoAiConsentGate" class="leo-ai-float-consent-gate">
+                <div class="leo-ai-float-consent-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+
+                <h3>Trước khi bắt đầu</h3>
+
+                <p>
+                    LEOCare AI dùng nội dung bạn nhập để trả lời. Không nhập
+                    họ tên, số điện thoại, mã hồ sơ, giấy tờ hoặc thông tin
+                    bệnh án. Khi cần phân loại, tin nhắn hiện tại có thể được
+                    gửi đến Google Gemini.
+                </p>
+
+                <button type="button"
+                        id="leoAiConsentBtn"
+                        class="leo-ai-float-consent-btn">
+                    Đồng ý và bắt đầu trò chuyện
+                </button>
+            </div>
+
+            <div id="leoAiMessages"
+                 class="leo-ai-float-messages"
+                 role="log"
+                 aria-live="polite"
+                 aria-relevant="additions text"></div>
+
+            <div class="leo-ai-float-foot">
+                <div class="leo-ai-float-inputrow">
+                    <textarea id="leoAiInput"
+                              class="leo-ai-float-input"
+                              rows="1"
+                              maxlength="1000"
+                              autocomplete="off"
+                              placeholder="Nhập câu hỏi của bạn..."
+                              aria-label="Tin nhắn"></textarea>
+
+                    <button type="button"
+                            id="leoAiSend"
+                            class="leo-ai-float-send"
+                            disabled
+                            aria-label="Gửi tin nhắn">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Gửi</span>
+                    </button>
+                </div>
+
+                <div class="leo-ai-float-hint">
+                    Không nhập thông tin cá nhân hoặc hồ sơ bệnh án.
+                </div>
+            </div>
+        </section>
+
+        <button type="button"
+                id="leoAiLauncher"
+                class="leo-ai-float-launcher"
+                aria-controls="leoAiPanel"
+                aria-expanded="false"
+                aria-label="Mở trợ lý LEOCare AI">
+            <i id="leoAiLauncherIcon" class="fa-solid fa-robot"></i>
+        </button>
+    </div>
+
+    <script src="<%= ResolveUrl("~/Scripts/client.js") %>"></script>
+    <script src="<%= ResolveUrl("~/Scripts/leocare-ai-widget.js") %>?v=20261208-links"></script>
+    <% if (LaTrangBenhNhanRiengTu) { %>
+        <script src="<%= ResolveUrl("~/Scripts/bao-ve-truy-cap.js") %>"></script>
+    <% } %>
+    <asp:ContentPlaceHolder ID="scripts" runat="server" />
+</body>
+</html>

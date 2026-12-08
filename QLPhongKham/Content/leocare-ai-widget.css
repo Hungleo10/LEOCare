@@ -1,0 +1,582 @@
+/* ============================================================
+   LEOCare AI - Floating chat widget
+   ============================================================ */
+
+#leoAiFloat {
+    display: block;
+}
+
+.leo-ai-nav-link i {
+    margin-right: 5px;
+    color: var(--primary);
+}
+
+.leo-ai-float {
+    position: fixed;
+    right: 24px;
+    bottom: 96px;
+    z-index: 1200;
+    font-family: inherit;
+}
+
+.leo-ai-float-launcher {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    color: #fff;
+    background: linear-gradient(135deg, #087cae, #16a6a1);
+    box-shadow: 0 10px 28px rgba(8, 124, 174, .34);
+    cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+    .leo-ai-float-launcher:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 34px rgba(8, 124, 174, .42);
+    }
+
+    .leo-ai-float-launcher.is-open {
+        background: linear-gradient(135deg, #075d86, #087cae);
+    }
+
+    .leo-ai-float-launcher i {
+        font-size: 25px;
+        line-height: 1;
+    }
+
+.leo-ai-float-panel {
+    position: absolute;
+    right: 0;
+    bottom: 76px;
+    width: 380px;
+    max-width: calc(100vw - 32px);
+    height: min(600px, calc(100vh - 170px));
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #e2edf3;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 24px 70px rgba(16, 47, 67, .22);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(12px) scale(.98);
+    transform-origin: bottom right;
+    transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
+}
+
+    .leo-ai-float-panel.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0) scale(1);
+    }
+
+.leo-ai-float-panel:not(.is-consented) .leo-ai-float-messages,
+.leo-ai-float-panel:not(.is-consented) .leo-ai-float-foot,
+.leo-ai-float-panel:not(.is-consented) #leoAiNew {
+    display: none;
+}
+
+.leo-ai-float-consent-gate {
+    display: none;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 22px 20px;
+    background: linear-gradient(180deg, #f7fbfd 0%, #fff 100%);
+}
+
+.leo-ai-float-panel:not(.is-consented) .leo-ai-float-consent-gate {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.leo-ai-float-consent-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+    border-radius: 12px;
+    color: #087cae;
+    background: #e6f5fb;
+    font-size: 18px;
+}
+
+.leo-ai-float-consent-gate h3 {
+    margin: 0 0 9px;
+    color: #193b50;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.leo-ai-float-consent-gate p {
+    margin: 0 0 18px;
+    color: #5f7483;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.leo-ai-float-consent-btn {
+    width: 100%;
+    padding: 11px 14px;
+    border: 0;
+    border-radius: 10px;
+    color: #fff;
+    background: linear-gradient(120deg, #087cae, #08a79d);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(8, 124, 174, .18);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+    .leo-ai-float-consent-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 9px 24px rgba(8, 124, 174, .26);
+    }
+
+.leo-ai-float-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 15px 16px;
+    color: #fff;
+    background: linear-gradient(115deg, #087cae, #08a79d);
+}
+
+.leo-ai-float-avatar {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .16);
+    font-size: 18px;
+}
+
+.leo-ai-float-title {
+    flex: 1;
+    min-width: 0;
+}
+
+    .leo-ai-float-title h2 {
+        margin: 0 0 3px;
+        color: #fff;
+        font-size: 16px;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .leo-ai-float-title p {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        color: #e1fbf9;
+        font-size: 11px;
+    }
+
+.leo-ai-float-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #b9ffdd;
+    box-shadow: 0 0 0 3px rgba(185, 255, 221, .16);
+}
+
+.leo-ai-float-iconbtn {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, .22);
+    border-radius: 9px;
+    color: #fff;
+    background: rgba(255, 255, 255, .12);
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+    .leo-ai-float-iconbtn:hover {
+        background: rgba(255, 255, 255, .24);
+    }
+
+.leo-ai-float-messages {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 18px 16px;
+    background: linear-gradient(180deg, #f8fcfe 0%, #fff 100%);
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #b8d3e2 transparent;
+}
+
+    .leo-ai-float-messages::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .leo-ai-float-messages::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .leo-ai-float-messages::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background: #c7dce8;
+    }
+
+        .leo-ai-float-messages::-webkit-scrollbar-thumb:hover {
+            background: #a9c6d8;
+        }
+
+.leo-ai-float-msg {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+    .leo-ai-float-msg.is-user {
+        justify-content: flex-end;
+    }
+
+    .leo-ai-float-msg.is-bot {
+        justify-content: flex-start;
+    }
+
+.leo-ai-float-msg-avatar {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 17px;
+    border-radius: 9px;
+    color: #087cae;
+    background: #e8f5fb;
+    font-size: 13px;
+}
+
+.leo-ai-float-msg-content {
+    max-width: 86%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.is-user .leo-ai-float-msg-content {
+    align-items: flex-end;
+}
+
+.is-bot .leo-ai-float-msg-content {
+    align-items: flex-start;
+}
+
+.leo-ai-float-bubble {
+    max-width: 100%;
+    padding: 10px 13px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.is-user .leo-ai-float-bubble {
+    color: #fff;
+    border-bottom-right-radius: 4px;
+    background: linear-gradient(135deg, #087cae, #0a9d9a);
+}
+
+.is-bot .leo-ai-float-bubble {
+    color: #29475b;
+    border: 1px solid #e5eef4;
+    border-bottom-left-radius: 4px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(23, 60, 85, .045);
+}
+
+#leoAiMessages .leo-ai-float-links > a {
+    color: #087e9c;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: .15em;
+    cursor: pointer;
+}
+
+    #leoAiMessages .leo-ai-float-links > a:hover,
+    #leoAiMessages .leo-ai-float-links > a:focus-visible,
+    #leoAiMessages .leo-ai-float-links > a:active {
+        color: #05566d;
+    }
+
+    #leoAiMessages .leo-ai-float-link-arrow {
+        display: inline-block;
+        margin-inline-start: .25em;
+        font-size: .85em;
+    }
+
+.leo-ai-float-meta {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 4px;
+    padding: 0 4px;
+    color: #94a3b8;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.is-user .leo-ai-float-meta {
+    justify-content: flex-end;
+}
+
+.leo-ai-float-copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1px;
+    border: 0;
+    color: #94a3b8;
+    background: transparent;
+    font-size: 11px;
+    cursor: pointer;
+    transition: color .2s ease;
+}
+
+    .leo-ai-float-copy:hover {
+        color: #087cae;
+    }
+
+    .leo-ai-float-copy.is-copied {
+        color: #16a34a;
+    }
+
+.leo-ai-float-note {
+    display: block;
+    margin-top: 6px;
+    color: #b45309;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.leo-ai-float-typing {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 7px;
+}
+
+    .leo-ai-float-typing span {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #087cae;
+        animation: leoAiTyping 1.2s infinite ease-in-out;
+    }
+
+        .leo-ai-float-typing span:nth-child(2) {
+            animation-delay: .2s;
+        }
+
+        .leo-ai-float-typing span:nth-child(3) {
+            animation-delay: .4s;
+        }
+
+@keyframes leoAiTyping {
+    0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: .4;
+    }
+
+    30% {
+        transform: translateY(-4px);
+        opacity: 1;
+    }
+}
+
+.leo-ai-float-foot {
+    flex: 0 0 auto;
+    padding: 10px 12px 9px;
+    border-top: 1px solid #e8eff4;
+    background: #fff;
+}
+
+.leo-ai-float-inputrow {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    padding: 5px;
+    border: 1px solid #d9e6ee;
+    border-radius: 11px;
+    background: #fbfdff;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+    .leo-ai-float-inputrow:focus-within {
+        border-color: #087cae;
+        box-shadow: 0 0 0 3px rgba(8, 124, 174, .08);
+    }
+
+.leo-ai-float-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 36px;
+    max-height: 104px;
+    padding: 7px 9px;
+    border: 0;
+    outline: none;
+    resize: none;
+    overflow-y: auto;
+    background: transparent;
+    color: #29475b;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+    .leo-ai-float-input::placeholder {
+        color: #91a5b3;
+    }
+
+.leo-ai-float-send {
+    height: 36px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    color: #fff;
+    background: linear-gradient(120deg, #087cae, #08a79d);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: opacity .2s ease, transform .2s ease;
+}
+
+    .leo-ai-float-send:hover:not(:disabled) {
+        transform: translateY(-1px);
+    }
+
+    .leo-ai-float-send:disabled {
+        opacity: .45;
+        cursor: not-allowed;
+    }
+
+.leo-ai-float-hint {
+    margin-top: 5px;
+    padding: 0 3px;
+    color: #91a5b3;
+    font-size: 9.5px;
+    line-height: 1.45;
+    text-align: left;
+}
+
+@media (max-width: 600px) {
+    .leo-ai-float {
+        right: 14px;
+        bottom: 84px;
+    }
+
+    .leo-ai-float-launcher {
+        width: 54px;
+        height: 54px;
+    }
+
+        .leo-ai-float-launcher i {
+            font-size: 22px;
+        }
+
+    .leo-ai-float-panel {
+        position: fixed;
+        left: 10px;
+        right: 10px;
+        bottom: 148px;
+        width: auto;
+        max-width: none;
+        height: min(540px, calc(100vh - 150px));
+        height: min(540px, calc(100dvh - 150px));
+        min-height: 300px;
+        max-height: calc(100vh - 150px);
+        max-height: calc(100dvh - 150px);
+        border-radius: 16px;
+        transform-origin: bottom right;
+    }
+
+    .leo-ai-float-input {
+        font-size: 16px;
+    }
+
+    .leo-ai-float-head {
+        padding: 12px 13px;
+    }
+
+    .leo-ai-float-messages {
+        padding: 14px;
+    }
+
+    .leo-ai-float-foot {
+        padding: 9px 10px 8px;
+    }
+
+    .leo-ai-float-consent-gate {
+        padding: 18px 16px;
+    }
+
+        .leo-ai-float-consent-gate h3 {
+            font-size: 15px;
+        }
+
+        .leo-ai-float-consent-gate p {
+            font-size: 11.5px;
+        }
+}
+
+@media (max-width: 380px) {
+    .leo-ai-float-send span {
+        display: none;
+    }
+
+    .leo-ai-float-send {
+        width: 38px;
+        padding: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .leo-ai-float-launcher,
+    .leo-ai-float-panel,
+    .leo-ai-float-typing span {
+        transition: none;
+        animation: none;
+    }
+
+    .leo-ai-float-messages {
+        scroll-behavior: auto;
+    }
+}

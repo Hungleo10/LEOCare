@@ -1,0 +1,43 @@
+# Visual Studio and build output
+.vs/
+[Bb]in/
+[Oo]bj/
+[Pp]ackages/
+TestResults/
+*.user
+*.suo
+*.rsuser
+*.userosscache
+*.sln.docstates
+
+# Deployment and local configuration
+[Pp]ublish*/
+Update_V2/
+*.pubxml
+*.pubxml.user
+*.publishsettings
+.env
+.env.*
+*.local.config
+*.secrets.config
+*.pfx
+*.p12
+*.key
+
+# Runtime data, uploads, logs and backups
+[Aa]pp_[Dd]ata/
+*.log
+*.bak
+*.backup
+*.zip
+*.mdf
+*.ldf
+*.ndf
+QLPhongKham_Hosting_Data.sql
+/QLPhongKham/img/Doctor_Pic/*
+!/QLPhongKham/img/Doctor_Pic/default-doctor.png
+!/QLPhongKham/img/Doctor_Pic/demo/
+/QLPhongKham/img/Doctor_Pic/demo/*
+!/QLPhongKham/img/Doctor_Pic/demo/doctor-[0-9][0-9].png
+/QLPhongKham/img/Doctor_Picture/
+/QLPhongKham/img/News_Pic/

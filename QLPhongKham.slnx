@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="QLPhongKham.BLL/QLPhongKham.BLL.csproj" Id="a24ca863-a6cd-4d64-9fda-f13bec3c8fc1" />
+  <Project Path="QLPhongKham.DAL/QLPhongKham.DAL.csproj" Id="4d9f8055-f353-4114-9dca-42ec18fe1705" />
+  <Project Path="QLPhongKham.Models/QLPhongKham.Models.csproj" Id="81fe43cf-5aee-4c21-a5af-b6dd257b5a44" />
+  <Project Path="QLPhongKham/QLPhongKham.csproj" Id="44beeafd-63f8-4249-8549-a14bce208ee3" />
+</Solution>
